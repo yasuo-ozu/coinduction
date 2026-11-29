@@ -12,7 +12,7 @@ pub mod reexport {
 
     // Outside a `#[coinduction]` module, the path to announce is given
     #[coinduction::announce::announce(
-        crate = ::coinduction::announce,
+        announce = ::coinduction::announce,
         meta = coinduction::rules((($T:ty, $U:ty)) => { $T: Count, $U: Count }, (u8) => {})
     )]
     pub trait Count {
@@ -31,7 +31,7 @@ pub mod reexport {
         }
     }
 
-    // In a `#[coinduction]` module, `crate = ::coinduction::announce` is added
+    // In a `#[coinduction]` module, `announce = ::coinduction::announce` is added
     #[coinduction]
     pub mod wrappers {
         #[coinduction]
@@ -129,7 +129,7 @@ pub mod reexport {
         }
     }
 
-    // A trait announced in a `#[coinduction]` module gets `crate = ::coinduction::announce` too
+    // A trait announced in a `#[coinduction]` module gets `announce = ::coinduction::announce` too
     #[coinduction]
     pub mod local {
         #[coinduction::announce::announce]

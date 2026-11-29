@@ -646,7 +646,7 @@ pub fn next_step_macro(input: TokenStream) -> TokenStream {
         return next_step(state);
     }
 
-    let input: announce::helper::Input =
+    let input: announce::format::Input =
         parse2(input).unwrap_or_else(|e| abort!(e.span(), "{}", e));
     let Some(entry) = input.entries.first() else {
         abort!(

@@ -14,7 +14,7 @@ autotests = false
 
 [dependencies]
 coinduction-macro = { path = "./macro", version = "0.2.0" }
-announce = "0.2.0"
+announce = "0.3.0"
 
 [lib]
 path = "lib.rs"

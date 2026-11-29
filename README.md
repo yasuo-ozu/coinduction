@@ -22,7 +22,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-coinduction = "0.1.0"
+coinduction = "0.3.0"
 announce = "0.3.0"
 ```
 

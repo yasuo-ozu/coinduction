@@ -23,7 +23,7 @@ Add this to your `Cargo.toml`:
 ```toml
 [dependencies]
 coinduction = "0.1.0"
-announce = "0.2.0"
+announce = "0.3.0"
 ```
 
 `coinduction` also re-exports announce as `coinduction::announce`.

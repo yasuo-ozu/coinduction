@@ -28,9 +28,9 @@ pub use coinduction_macro::__next_step;
 
 /// The [`announce`](https://docs.rs/announce) crate, so that a crate using `#[coinduction]` need
 /// not depend on it: `#[coinduction::announce::announce]`. In a `#[coinduction]` module, the
-/// announcements through this path get `crate = ::coinduction::announce` (with the `coinduction`
+/// announcements through this path get `announce = ::coinduction::announce` (with the `coinduction`
 /// argument of the module); elsewhere, write it:
-/// `#[coinduction::announce::announce(crate = ::coinduction::announce)]`.
+/// `#[coinduction::announce::announce(announce = ::coinduction::announce)]`.
 ///
 /// A `#[coinduction]` module recognizes announce's attribute under the name `announce` or through
 /// this path (also imported under other names), not under a name given to announce in

@@ -13,8 +13,8 @@ path = "lib.rs"
 [dependencies]
 proc-macro2 = "1.0"
 proc-macro-error = { version = "1.0", default-features = false }
-# `announce::helper`: the parser of what announce trampolines send to `__next_step`.
-announce = "0.2.0"
+# `announce::format`: the parser of what announce trampolines send to `__next_step`.
+announce = "0.3.0"
 template-quote = "0.4.0"
 safegraph = { version = "0.1.0", default-features = false }
 

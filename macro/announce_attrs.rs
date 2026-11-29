@@ -26,8 +26,8 @@ pub struct AnnounceNames {
     coinduction: NoArgPath,
     /// `(item, name, via)`: `item` is `crate` or `announce`, and `via` whether it is
     /// reached through the re-export `<coinduction>::announce`. The generated code of such an
-    /// announcement is given `crate = <coinduction>::announce`, so that the crate need not depend
-    /// on announce.
+    /// announcement is given `announce = <coinduction>::announce`, so that the crate need not
+    /// depend on announce.
     names: Vec<(String, Ident, bool)>,
     /// The modules declared in the module, and the names it imports from this crate
     locals: Vec<Ident>,
@@ -190,8 +190,8 @@ impl AnnounceNames {
 
     /// Add `meta = <add>` to the options of every `#[announce]` attribute of an item, as a `cfg`
     /// may remove any of them; announce drops the duplicates when it merges them. An announcement
-    /// through the re-export also gets `crate = <coinduction>::announce`, unless it has a `crate`
-    /// option; with no `add`, that is the only change.
+    /// through the re-export also gets `announce = <coinduction>::announce`, unless it has an
+    /// `announce` option; with no `add`, that is the only change.
     pub fn add_meta(&self, attrs: &mut [Attribute], add: Option<&TokenStream>) {
         for attr in attrs {
             self.add_meta_to(&mut attr.meta, add);
@@ -217,9 +217,9 @@ impl AnnounceNames {
             Meta::NameValue(_) => abort!(meta, "expected `#[announce]` or `#[announce(...)]`"),
         };
         let has_krate = parse2::<announce::machinery::Options>(options.clone())
-            .is_ok_and(|options| options.krate.is_some());
+            .is_ok_and(|options| options.announce.is_some());
         let coinduction = &self.coinduction;
-        let krate = (via && !has_krate).then(|| quote!(crate = #coinduction::announce,));
+        let krate = (via && !has_krate).then(|| quote!(announce = #coinduction::announce,));
         if krate.is_some() || add.is_some() {
             let path = meta.path().clone();
             let add = add.map(|add| quote!(meta = #add,));
@@ -371,7 +371,7 @@ mod tests {
             ("#[my::announce]", "#[my::announce(meta=m,)]"),
             (
                 "#[d::announce]",
-                "#[d::announce(crate=::coinduction::announce,meta=m,)]",
+                "#[d::announce(announce=::coinduction::announce,meta=m,)]",
             ),
             (
                 "#[crate::reexports::announce]",
@@ -419,18 +419,18 @@ mod tests {
             ),
             (
                 "#[announce] #[coinduction::announce::announce]",
-                "#[announce(meta=m,)]#[coinduction::announce::announce(crate=::coinduction::announce,meta=m,)]",
+                "#[announce(meta=m,)]#[coinduction::announce::announce(announce=::coinduction::announce,meta=m,)]",
             ),
-            // Through the re-export: `crate = ..` unless given
+            // Through the re-export: `announce = ..` unless given
             (
                 "#[coinduction::announce::announce]",
-                "#[coinduction::announce::announce(crate=::coinduction::announce,meta=m,)]",
+                "#[coinduction::announce::announce(announce=::coinduction::announce,meta=m,)]",
             ),
             (
-                "#[coinduction::announce::announce(crate = x)]",
-                "#[coinduction::announce::announce(meta=m,crate=x)]",
+                "#[coinduction::announce::announce(announce = x)]",
+                "#[coinduction::announce::announce(meta=m,announce=x)]",
             ),
-            ("#[a]", "#[a(crate=::coinduction::announce,meta=m,)]"),
+            ("#[a]", "#[a(announce=::coinduction::announce,meta=m,)]"),
         ] {
             assert_eq!(add(&n, attrs), expected);
         }
@@ -443,36 +443,36 @@ mod tests {
             (
                 &own,
                 "#[announce]",
-                "#[announce(crate=::coinduction::announce,meta=m,)]",
+                "#[announce(announce=::coinduction::announce,meta=m,)]",
             ),
             (
                 &krate,
                 "#[announce::announce]",
-                "#[announce::announce(crate=::coinduction::announce,meta=m,)]",
+                "#[announce::announce(announce=::coinduction::announce,meta=m,)]",
             ),
             (
                 &krate_self,
                 "#[announce::announce]",
-                "#[announce::announce(crate=::coinduction::announce,meta=m,)]",
+                "#[announce::announce(announce=::coinduction::announce,meta=m,)]",
             ),
             (
                 &alias_self,
                 "#[ann::announce]",
-                "#[ann::announce(crate=::coinduction::announce,meta=m,)]",
+                "#[ann::announce(announce=::coinduction::announce,meta=m,)]",
             ),
         ] {
             assert_eq!(add(names, attrs), expected);
         }
-        // Without `meta`: only `crate = ..` through the re-export
+        // Without `meta`: only `announce = ..` through the re-export
         for (attrs, expected) in [
             ("#[announce]", "#[announce]"),
             (
                 "#[coinduction::announce::announce]",
-                "#[coinduction::announce::announce(crate=::coinduction::announce,)]",
+                "#[coinduction::announce::announce(announce=::coinduction::announce,)]",
             ),
             (
-                "#[coinduction::announce::announce(crate = x)]",
-                "#[coinduction::announce::announce(crate=x)]",
+                "#[coinduction::announce::announce(announce = x)]",
+                "#[coinduction::announce::announce(announce=x)]",
             ),
         ] {
             assert_eq!(add_some(&n, attrs, None), expected);
